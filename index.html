@@ -444,7 +444,7 @@
 <body>
 
     <div class="login-container" id="loginBox">
-        <h2>Area Riservata Ally</h2>
+        <h2>Gestione Pagamenti</h2>
         <div class="input-group">
             <label for="username">Nome Utente</label>
             <input type="text" id="username" placeholder="Inserisci il tuo username">
@@ -454,7 +454,7 @@
             <input type="password" id="password" placeholder="Inserisci la tua password" onkeydown="if(event.key === 'Enter') checkLogin()">
         </div>
         <button class="btn" onclick="checkLogin()">Accedi</button>
-        <div class="error-msg" id="errorMsg">Credenziali errate, riprova Amo!</div>
+        <div class="error-msg" id="errorMsg">Credenziali errate, riprova.</div>
     </div>
 
     <div class="dashboard-container" id="dashboardBox">
@@ -614,37 +614,23 @@
     </div>
 
     <script>
-        const USER_CORRETTO = "Ally";
-        const PWD_CORRETTA = "lavanda2026";
+        const USER_CORRETTO = "malessere";
+        const PWD_CORRETTA = "Prova123!!";
         const GITHUB_PAGES_URL = "https://alessiamdamasco.github.io/i-miei-pagamenti/";
 
-        const datiIniziali = [
-            { prodotto: "TIM PEC 2 GB", mensile: 1.00, annuo: 12.00, data: "", tipo: "mensile" },
-            { prodotto: "APPLE ICLOUD 200gb", mensile: 3.00, annuo: 36.00, data: "", tipo: "mensile" },
-            { prodotto: "SPOTIFY GAMSGO", mensile: 0, annuo: 44.00, data: "16/04/2027", tipo: "annuale" },
-            { prodotto: "GOOGLE ONE 100gb", mensile: 0, annuo: 20.00, data: "15/03/2027", tipo: "annuale" },
-            { prodotto: "AMAZON PRIME", mensile: 0, annuo: 50.00, data: "23/04/2026", tipo: "annuale" },
-            { prodotto: "ASSICURAZIONE AUTO", mensile: 0, annuo: 360.00, data: "06/05/2026", tipo: "annuale" },
-            { prodotto: "PRESTITO", mensile: 221.00, annuo: 2652.00, data: "15/06/2027", tipo: "mensile" },
-            { prodotto: "BOLLO", mensile: 0, annuo: 140.00, data: "01/01/2027", tipo: "annuale" },
-            { prodotto: "TAGLIANDO", mensile: 0, annuo: 120.00, data: "07/07/2026", tipo: "annuale" },
-            { prodotto: "UNGHIE", mensile: 25.00, annuo: 300.00, data: "", tipo: "mensile" },
-            { prodotto: "BENZINA", mensile: 70.00, annuo: 840.00, data: "", tipo: "mensile" },
-            { prodotto: "SPESA", mensile: 400.00, annuo: 4800.00, data: "", tipo: "mensile" },
-            { prodotto: "shein/amazon/uscite", mensile: 100.00, annuo: 1200.00, data: "", tipo: "mensile" },
-            { prodotto: "CHATGPT", mensile: 0, annuo: 23.00, data: "15/04/2027", tipo: "annuale" },
-            { prodotto: "SPID", mensile: 0, annuo: 6.00, data: "15/04/2027", tipo: "annuale" }
-        ];
+        const STORAGE_KEY_DATI = "gestionePagamenti_dati_v2";
+        const STORAGE_KEY_STIPENDIO = "gestionePagamenti_stipendio_v2";
+
+        const datiIniziali = [];
 
         const nomiMesi = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
         let rigaInModifica = -1;
 
-        // LOGICA DI PERSISTENZA MIGLIORATA: Se i dati ci sono già nel browser, NON sovrascriverli mai più.
-        if (!localStorage.getItem('mieiPagamenti')) {
-            localStorage.setItem('mieiPagamenti', JSON.stringify(datiIniziali));
+        if (!localStorage.getItem(STORAGE_KEY_DATI)) {
+            localStorage.setItem(STORAGE_KEY_DATI, JSON.stringify(datiIniziali));
         }
-        if (!localStorage.getItem('retribuzioneMensile')) {
-            localStorage.setItem('retribuzioneMensile', '1300');
+        if (!localStorage.getItem(STORAGE_KEY_STIPENDIO)) {
+            localStorage.setItem(STORAGE_KEY_STIPENDIO, '0');
         }
 
         function checkLogin() {
@@ -653,10 +639,12 @@
             const errorMsg = document.getElementById('errorMsg');
 
             if (user === USER_CORRETTO && pwd === PWD_CORRETTA) {
+                errorMsg.style.display = 'none';
                 document.getElementById('loginBox').style.display = 'none';
                 document.getElementById('dashboardBox').style.display = 'block';
                 document.body.style.alignItems = 'flex-start';
-                document.getElementById('stipendioMensile').value = localStorage.getItem('retribuzioneMensile') || 1300;
+                const stip = localStorage.getItem(STORAGE_KEY_STIPENDIO);
+                document.getElementById('stipendioMensile').value = (stip && stip !== '0') ? stip : '';
                 mostraDati();
             } else {
                 errorMsg.style.display = 'block';
@@ -679,7 +667,7 @@
 
         function aggiornaBudgetStipendio() {
             const val = document.getElementById('stipendioMensile').value;
-            localStorage.setItem('retribuzioneMensile', val || 0);
+            localStorage.setItem(STORAGE_KEY_STIPENDIO, val || 0);
             mostraDati();
         }
 
@@ -725,8 +713,8 @@
         }
 
         function mostraDati() {
-            const listaDati = JSON.parse(localStorage.getItem('mieiPagamenti')) || [];
-            const stipendio = parseFloat(localStorage.getItem('retribuzioneMensile')) || 1300;
+            const listaDati = JSON.parse(localStorage.getItem(STORAGE_KEY_DATI)) || [];
+            const stipendio = parseFloat(localStorage.getItem(STORAGE_KEY_STIPENDIO)) || 0;
             const annoSelezionato = parseInt(document.getElementById('annoSelettore').value) || 2026;
             
             const tMensili = document.getElementById('tabellaMensiliCorpo');
@@ -799,7 +787,7 @@
                             <td><input type="number" step="0.01" id="editMensile" class="edit-input" value="${mNum || ''}" oninput="calcolaCostoModifica('mensile')"></td>
                             <td><input type="number" step="0.01" id="editAnnuo" class="edit-input" value="${aNum || ''}" oninput="calcolaCostoModifica('annuo')"></td>
                         ` : `
-                            <td colspan="2"><input type="number" step="0.01" id="editAnnuo" class="edit-input" value="${aNum || ''}" placeholder="Importo Speso"></td>
+                            <td><input type="number" step="0.01" id="editAnnuo" class="edit-input" value="${aNum || ''}" placeholder="Importo Speso"></td>
                         `}
                         <td><input type="text" id="editData" class="edit-input" value="${item.data || ''}" placeholder="Gg/Mm/Anno"></td>
                         <td class="actions-cell">
@@ -859,6 +847,10 @@
                 document.getElementById('cardPercentuale').innerText = perc.toFixed(1) + "%";
                 document.getElementById('subtextPercentuale').innerText = formattaEuro(stipendio - totaleMensileReale) + " mediamente liberi";
                 document.getElementById('barraProgresso').style.width = Math.min(perc, 100) + "%";
+            } else {
+                document.getElementById('cardPercentuale').innerText = "0%";
+                document.getElementById('subtextPercentuale').innerText = "Fetta di cassa media impegnata";
+                document.getElementById('barraProgresso').style.width = "0%";
             }
 
             document.getElementById('superTotaleMensile').innerText = formattaEuro(totaleMensileReale);
@@ -890,7 +882,7 @@
             const nuovoProd = document.getElementById('editProdotto').value.trim();
             const nuovaData = document.getElementById('editData').value.trim();
             
-            const listaDati = JSON.parse(localStorage.getItem('mieiPagamenti')) || [];
+            const listaDati = JSON.parse(localStorage.getItem(STORAGE_KEY_DATI)) || [];
             const tipoCorrente = listaDati[index].tipo;
 
             let mVal = 0;
@@ -912,7 +904,7 @@
                 data: nuovaData,
                 tipo: tipoCorrente
             };
-            localStorage.setItem('mieiPagamenti', JSON.stringify(listaDati));
+            localStorage.setItem(STORAGE_KEY_DATI, JSON.stringify(listaDati));
             rigaInModifica = -1; 
             mostraDati();
         }
@@ -934,7 +926,7 @@
                 mensileNum = 0;
             }
 
-            const listaDati = JSON.parse(localStorage.getItem('mieiPagamenti')) || [];
+            const listaDati = JSON.parse(localStorage.getItem(STORAGE_KEY_DATI)) || [];
             listaDati.push({ 
                 prodotto: prod, 
                 mensile: mensileNum, 
@@ -942,7 +934,7 @@
                 data: data,
                 tipo: tipo
             });
-            localStorage.setItem('mieiPagamenti', JSON.stringify(listaDati));
+            localStorage.setItem(STORAGE_KEY_DATI, JSON.stringify(listaDati));
 
             document.getElementById('newProdotto').value = '';
             document.getElementById('newMensile').value = '';
@@ -953,9 +945,9 @@
 
         function eliminaVoce(index) {
             if (confirm("Sei sicura di voler eliminare questa voce?")) {
-                const listaDati = JSON.parse(localStorage.getItem('mieiPagamenti')) || [];
+                const listaDati = JSON.parse(localStorage.getItem(STORAGE_KEY_DATI)) || [];
                 listaDati.splice(index, 1);
-                localStorage.setItem('mieiPagamenti', JSON.stringify(listaDati));
+                localStorage.setItem(STORAGE_KEY_DATI, JSON.stringify(listaDati));
                 mostraDati();
             }
         }
